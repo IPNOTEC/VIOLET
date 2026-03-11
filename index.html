@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VIOLET · V3</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:#04000C;--surface:#0E0022;--lift:#180038;--card:#1E0045;
+  --accent:#7000CC;--glow:#9B30FF;--bright:#BF6FFF;--soft:#DDB8FF;
+  --white:#FFFFFF;--dim:rgba(255,255,255,0.45);--faint:rgba(255,255,255,0.10);
+  --border:rgba(155,48,255,0.18);--border-lit:rgba(191,111,255,0.50);
+  --font-head:'Cormorant Garamond',Georgia,serif;--font-body:'DM Sans',sans-serif;
+  --ease:all 0.38s cubic-bezier(0.4,0,0.2,1);
+  --mc:#5B9FED;--fc:#FF8DB4;
+  --spark:#70E080;--heat:#E8C040;--inferno:#FF5060;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--ink);font-family:var(--font-body);font-weight:300;color:var(--white);overflow:hidden;}
+.ambient{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(80,0,160,.30) 0%,transparent 70%),
+  radial-gradient(ellipse 60% 80% at 85% 90%,rgba(110,0,200,.22) 0%,transparent 70%),var(--ink);}
+.ambient::after{content:'';position:absolute;inset:0;opacity:.45;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");}
+#app{position:fixed;inset:0;z-index:10;overflow:hidden;}
+.screen{position:absolute;inset:0;transform:translateX(100%);
+  transition:transform .50s cubic-bezier(.77,0,.18,1);overflow-y:auto;overflow-x:hidden;}
+.screen.active{transform:translateX(0);}
+.screen.exit{transform:translateX(-100%);}
+.si{min-height:100%;padding:24px 20px 56px;max-width:480px;margin:0 auto;width:100%;}
+
+/* TOP */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;}
+.brand{font-family:var(--font-head);font-size:24px;font-weight:300;letter-spacing:10px;}
+.brand-dot{color:var(--glow);}
+.back-btn{background:none;border:1px solid var(--border);border-radius:40px;padding:7px 14px;
+  color:var(--dim);font-size:9px;letter-spacing:2px;cursor:pointer;font-family:var(--font-body);transition:var(--ease);}
+.back-btn:hover{border-color:var(--border-lit);color:var(--white);}
+
+/* TYPE */
+.h1{font-family:var(--font-head);font-size:40px;font-weight:300;letter-spacing:2px;line-height:1.1;margin-bottom:8px;}
+.h2{font-family:var(--font-head);font-size:26px;font-weight:300;letter-spacing:2px;margin-bottom:6px;}
+.sub{font-size:10px;letter-spacing:3px;color:var(--dim);text-transform:uppercase;margin-bottom:24px;}
+
+/* INPUTS */
+.field{margin-bottom:18px;}
+.field label{display:block;font-size:9px;letter-spacing:2.5px;color:var(--dim);margin-bottom:8px;text-transform:uppercase;}
+.inp{width:100%;padding:14px 18px;background:var(--lift);border:1px solid var(--border);
+  border-radius:14px;color:var(--white);font-size:15px;font-family:var(--font-body);
+  outline:none;transition:var(--ease);color-scheme:dark;}
+.inp:focus{border-color:var(--glow);box-shadow:0 0 20px rgba(155,48,255,.20);}
+.inp::placeholder{color:rgba(255,255,255,.25);font-style:italic;}
+
+/* GENDER */
+.gender-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;}
+.gender-card{border:1px solid var(--border);border-radius:18px;padding:24px 12px;
+  text-align:center;cursor:pointer;transition:var(--ease);background:transparent;}
+.gender-card .g-icon{font-size:42px;margin-bottom:10px;display:block;}
+.gender-card .g-label{font-size:11px;letter-spacing:3px;color:var(--dim);}
+.gender-card.male-sel{border-color:var(--mc);background:rgba(91,159,237,.10);}
+.gender-card.male-sel .g-label{color:var(--mc);}
+.gender-card.female-sel{border-color:var(--fc);background:rgba(255,141,180,.10);}
+.gender-card.female-sel .g-label{color:var(--fc);}
+
+/* BUTTONS */
+.btn{font-family:var(--font-body);font-weight:400;font-size:11px;letter-spacing:3px;
+  border-radius:60px;padding:15px 32px;cursor:pointer;transition:var(--ease);
+  text-transform:uppercase;border:none;display:inline-flex;align-items:center;gap:8px;}
+.btn-primary{background:var(--accent);color:var(--white);box-shadow:0 4px 28px rgba(112,0,204,.42);}
+.btn-primary:hover{background:var(--glow);box-shadow:0 4px 40px rgba(155,48,255,.60);transform:translateY(-2px);}
+.btn-outline{background:transparent;color:var(--dim);border:1px solid var(--border);}
+.btn-outline:hover{border-color:var(--border-lit);color:var(--white);}
+.btn-full{width:100%;justify-content:center;}
+.btn-spark{background:rgba(80,200,100,.12);color:var(--spark);border:1px solid rgba(112,200,128,.35);}
+.btn-heat{background:rgba(200,160,40,.12);color:var(--heat);border:1px solid rgba(200,160,40,.35);}
+.btn-inf{background:rgba(220,40,60,.12);color:var(--inferno);border:1px solid rgba(220,40,60,.35);}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:22px;margin-bottom:14px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(155,48,255,.45),transparent);}
+.card-glow{border-color:var(--border-lit);box-shadow:0 0 32px rgba(112,0,204,.18);}
+
+/* PHOTO */
+.photo-upload{width:80px;height:80px;border-radius:50%;border:2px dashed var(--border);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  margin:0 auto 12px;transition:var(--ease);overflow:hidden;background:var(--lift);}
+.photo-upload:hover{border-color:var(--glow);}
+.photo-upload img{width:100%;height:100%;object-fit:cover;}
+.photo-icon{font-size:24px;opacity:.4;}
+
+/* QUIZ */
+.quiz-header{margin-bottom:20px;}
+.quiz-counter{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
+.quiz-num{font-family:var(--font-head);font-size:22px;color:var(--bright);}
+.quiz-sect{font-size:8px;letter-spacing:3px;color:var(--dim);text-transform:uppercase;}
+.quiz-bar{height:2px;background:var(--lift);border-radius:2px;overflow:hidden;}
+.quiz-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--bright));border-radius:2px;transition:width .4s ease;}
+.quiz-q{font-family:var(--font-head);font-size:22px;font-weight:300;
+  line-height:1.45;color:var(--white);margin:20px 0 20px;letter-spacing:.5px;}
+.quiz-opts{display:flex;flex-direction:column;gap:9px;}
+.quiz-opt{background:var(--lift);border:1px solid var(--border);border-radius:13px;
+  padding:15px 18px;cursor:pointer;transition:var(--ease);font-size:14px;color:var(--dim);
+  display:flex;justify-content:space-between;align-items:center;font-family:var(--font-body);}
+.quiz-opt:hover{border-color:var(--border-lit);color:var(--white);}
+.quiz-opt.sel{background:rgba(112,0,204,.18);border-color:var(--glow);color:var(--white);
+  box-shadow:0 0 18px rgba(112,0,204,.22);}
+.quiz-opt .oc{color:var(--glow);display:none;}
+.quiz-opt.sel .oc{display:block;}
+
+/* SECTION SPLASH */
+.sec-splash{position:fixed;inset:0;z-index:200;background:var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;
+  transition:opacity .6s ease,transform .6s ease;}
+.sec-splash.gone{opacity:0;pointer-events:none;transform:scale(1.05);}
+.splash-num{font-family:var(--font-head);font-size:120px;font-weight:300;
+  color:var(--glow);opacity:.10;line-height:1;}
+.splash-name{font-family:var(--font-head);font-size:28px;font-weight:300;
+  color:var(--white);letter-spacing:5px;margin-top:-28px;}
+.splash-questions{font-size:9px;letter-spacing:3px;color:var(--dim);margin-top:10px;}
+
+/* LOBBY */
+.lobby-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0;}
+.lobby-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 10px;text-align:center;position:relative;overflow:hidden;}
+.lav{width:46px;height:46px;border-radius:50%;background:var(--lift);border:1px solid var(--border);margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden;}
+.lav img{width:100%;height:100%;object-fit:cover;}
+.ln-m{font-size:13px;font-weight:400;color:var(--mc);}
+.ln-f{font-size:13px;font-weight:400;color:var(--fc);}
+.l-body{font-size:8px;letter-spacing:1.5px;color:var(--glow);margin:3px 0;}
+.l-blur{filter:blur(5px);user-select:none;}
+.l-badge{position:absolute;top:8px;right:8px;font-size:7px;letter-spacing:1.5px;
+  color:var(--bright);background:rgba(112,0,204,.25);padding:2px 7px;border-radius:8px;}
+.l-status{font-size:8px;letter-spacing:2px;margin-top:6px;}
+
+/* DARE CARDS */
+.dare-opts{display:flex;flex-direction:column;gap:10px;margin:14px 0;}
+.dare-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:16px 18px;cursor:pointer;transition:var(--ease);}
+.dare-card:active{transform:scale(.98);}
+.dare-card.chosen{border-color:var(--glow);background:rgba(112,0,204,.12);box-shadow:0 0 24px rgba(112,0,204,.25);}
+.dare-num{font-size:8px;letter-spacing:2px;color:var(--dim);margin-bottom:8px;}
+.dare-text{font-family:var(--font-head);font-size:16px;font-weight:300;color:var(--white);line-height:1.65;font-style:italic;}
+.dare-tag{display:inline-block;font-size:8px;letter-spacing:1.5px;padding:2px 10px;border-radius:10px;margin-top:10px;}
+.tg-spark{background:rgba(80,200,100,.12);color:var(--spark);border:1px solid rgba(80,200,100,.30);}
+.tg-heat{background:rgba(200,160,40,.12);color:var(--heat);border:1px solid rgba(200,160,40,.30);}
+.tg-inf{background:rgba(220,40,60,.12);color:var(--inferno);border:1px solid rgba(220,40,60,.30);}
+
+/* TIMER */
+.timer-disp{font-family:var(--font-head);font-size:68px;font-weight:300;
+  text-align:center;letter-spacing:6px;line-height:1;text-shadow:0 0 40px rgba(155,48,255,.5);margin:8px 0;}
+.timer-disp.urgent{color:var(--inferno);animation:pulse 1s ease infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.55;}}
+.pbar{height:2px;background:var(--lift);border-radius:2px;overflow:hidden;margin:10px 0;}
+.pf{height:100%;border-radius:2px;transition:width 1s linear;}
+.pf-spark{background:linear-gradient(90deg,var(--spark),#B0FFB8);}
+.pf-heat{background:linear-gradient(90deg,var(--heat),#FFE090);}
+.pf-inf{background:linear-gradient(90deg,var(--inferno),#FF9090);}
+
+/* PAIR */
+.pair-disp{display:flex;align-items:center;justify-content:center;gap:14px;
+  margin:14px 0;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:18px;}
+.pair-ply{text-align:center;}
+.pair-av{width:44px;height:44px;border-radius:50%;background:var(--lift);border:1px solid var(--border-lit);
+  margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden;}
+.pair-av img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.pair-nm-m{font-size:12px;color:var(--mc);}
+.pair-nm-f{font-size:12px;color:var(--fc);}
+.pair-vs{font-family:var(--font-head);font-size:24px;color:var(--glow);opacity:.5;}
+
+/* STAGE PATH */
+.stage-path{display:flex;align-items:center;gap:6px;justify-content:center;margin:0 0 22px;}
+.snode{font-size:8px;letter-spacing:1.5px;padding:5px 11px;border-radius:20px;
+  background:var(--lift);border:1px solid var(--border);color:var(--dim);transition:var(--ease);}
+.sn-spark{background:rgba(80,200,100,.15);border-color:var(--spark);color:var(--spark);}
+.sn-heat{background:rgba(200,160,40,.15);border-color:var(--heat);color:var(--heat);}
+.sn-inf{background:rgba(220,40,60,.15);border-color:var(--inferno);color:var(--inferno);}
+.sn-done{background:rgba(155,48,255,.12);border-color:var(--glow);color:var(--glow);}
+.sarrow{font-size:9px;color:var(--dim);}
+.stage-badge{display:inline-block;font-size:9px;letter-spacing:4px;padding:5px 16px;border-radius:30px;text-transform:uppercase;}
+.sb-spark{background:rgba(80,200,100,.12);color:var(--spark);border:1px solid rgba(80,200,100,.30);}
+.sb-heat{background:rgba(200,160,40,.12);color:var(--heat);border:1px solid rgba(200,160,40,.30);}
+.sb-inf{background:rgba(220,40,60,.12);color:var(--inferno);border:1px solid rgba(220,40,60,.30);}
+
+/* COUNT */
+.count-row{display:flex;gap:10px;justify-content:center;margin:20px 0;}
+.cnt-btn{width:50px;height:50px;border-radius:50%;border:1px solid var(--border);
+  background:transparent;color:var(--dim);font-size:18px;font-family:var(--font-head);cursor:pointer;transition:var(--ease);}
+.cnt-btn.sel{background:var(--accent);border-color:var(--glow);color:var(--white);box-shadow:0 0 20px rgba(112,0,204,.45);}
+.room-code{font-family:var(--font-head);font-size:54px;font-weight:300;
+  letter-spacing:13px;text-align:center;color:var(--white);text-shadow:0 0 40px rgba(155,48,255,.6);margin:16px 0;}
+.code-inp{font-family:var(--font-head);font-size:38px;letter-spacing:12px;text-align:center;padding:18px;}
+
+/* RESULTS */
+.sc-row{display:flex;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);}
+.sc-row:last-child{border:none;}
+.sc-rank{font-family:var(--font-head);font-size:26px;color:var(--glow);width:34px;flex-shrink:0;}
+.sc-info{flex:1;padding:0 10px;}
+.sc-bar-w{height:3px;background:var(--lift);border-radius:3px;overflow:hidden;margin-top:4px;}
+.sc-bar{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--bright));}
+.sc-pct{font-size:11px;color:var(--dim);flex-shrink:0;}
+
+/* MODAL */
+.modal{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.88);backdrop-filter:blur(18px);}
+.modal.open{display:flex;}
+.modal-box{background:var(--surface);border:1px solid var(--border-lit);border-radius:30px;
+  padding:40px 28px;max-width:360px;width:90%;text-align:center;box-shadow:0 0 80px rgba(112,0,204,.45);}
+
+/* MISC */
+.text-center{text-align:center;}.text-glow{color:var(--glow);}.text-soft{color:var(--soft);}.text-dim{color:var(--dim);}
+.mt8{margin-top:8px;}.mt12{margin-top:12px;}.mt16{margin-top:16px;}.mt20{margin-top:20px;}.mt24{margin-top:24px;}.mt32{margin-top:32px;}
+.mb8{margin-bottom:8px;}.mb12{margin-bottom:12px;}.mb16{margin-bottom:16px;}.mb24{margin-bottom:24px;}
+.flex{display:flex;gap:10px;align-items:center;}.fc{justify-content:center;}.fb{justify-content:space-between;}
+.hidden{display:none!important;}
+.fadein{animation:fadeUp .45s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+::-webkit-scrollbar{width:3px;}::-webkit-scrollbar-thumb{background:var(--accent);border-radius:3px;}
+.hr{height:1px;background:var(--border);margin:16px 0;}
+</style>
+</head>
+<body>
+<div class="ambient"></div>
+<div id="app">
+
+<!-- ████ AGE GATE ████ -->
+<div class="screen active" id="sc-age">
+<div class="si" style="display:flex;flex-direction:column;justify-content:center;min-height:100vh;">
+  <div class="text-center fadein">
+    <div style="font-family:var(--font-head);font-size:72px;font-weight:300;letter-spacing:16px;text-shadow:0 0 50px rgba(155,48,255,.8);margin-bottom:8px;">VIOLET</div>
+    <div style="font-size:9px;letter-spacing:6px;color:var(--dim);margin-bottom:48px;">VIP · PRIVATE · MEMBERS ONLY</div>
+    <div class="card card-glow" style="text-align:left;">
+      <div class="field"><label>DATE OF BIRTH</label><input type="date" id="dobIn" class="inp" style="color-scheme:dark;"></div>
+      <div style="font-size:10px;color:var(--dim);margin-bottom:20px;line-height:1.8;">By entering you confirm you are <strong style="color:var(--bright);">18+</strong> and consent to adult content. Strictly private.</div>
+      <button class="btn btn-primary btn-full" id="ageBtn">ENTER — 18+</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ████ PROFILE START ████ -->
+<div class="screen" id="sc-pstart">
+<div class="si" style="display:flex;flex-direction:column;justify-content:center;min-height:100vh;">
+  <div class="topbar"><div class="brand">V<span class="brand-dot">◆</span>IOLET</div><div style="font-size:9px;letter-spacing:3px;color:var(--dim);">STEP 1 OF 2</div></div>
+  <div class="h1">Who <em style="color:var(--soft);">are you?</em></div>
+  <div class="sub">69 QUESTIONS FOLLOW · CLOSE-ENDED ONLY</div>
+  <div class="text-center mb16">
+    <div class="photo-upload" id="photoUp" onclick="document.getElementById('photoIn').click()">
+      <img id="photoPreview" style="display:none;"><div class="photo-icon" id="photoIcon">📷</div>
+    </div>
+    <div style="font-size:9px;letter-spacing:2px;color:var(--dim);">PHOTO · OPTIONAL</div>
+    <input type="file" id="photoIn" accept="image/*" style="display:none;">
+  </div>
+  <div class="field"><label>YOUR NAME / NICKNAME</label><input type="text" id="pName" class="inp" placeholder="What they'll call you..."></div>
+  <div class="field">
+    <label>GENDER</label>
+    <div class="gender-row">
+      <div class="gender-card" id="gM" onclick="pickGender('M')"><span class="g-icon">♂</span><span class="g-label">MALE</span></div>
+      <div class="gender-card" id="gF" onclick="pickGender('F')"><span class="g-icon">♀</span><span class="g-label">FEMALE</span></div>
+    </div>
+  </div>
+  <button class="btn btn-primary btn-full" id="pStartBtn">START 69 QUESTIONS ▶</button>
+</div>
+</div>
+
+<!-- ████ QUIZ ████ -->
+<div class="screen" id="sc-quiz">
+<div class="si">
+  <div class="quiz-header">
+    <div class="quiz-counter">
+      <div class="quiz-num" id="qNum">1 / 69</div>
+      <div class="quiz-sect" id="qSect">YOUR BODY</div>
+    </div>
+    <div class="quiz-bar"><div class="quiz-fill" id="qFill" style="width:1.4%;"></div></div>
+  </div>
+  <div class="quiz-q" id="qQuestion"></div>
+  <div class="quiz-opts" id="qOpts"></div>
+  <div class="text-center mt20"><button class="btn btn-outline" id="qSkipBtn" onclick="advanceQ()">SKIP →</button></div>
+</div>
+</div>
+
+<!-- ████ HUB ████ -->
+<div class="screen" id="sc-hub">
+<div class="si" style="display:flex;flex-direction:column;justify-content:center;min-height:100vh;">
+  <div class="topbar"><div class="brand">V<span class="brand-dot">◆</span>IOLET</div><div id="hubPill"></div></div>
+  <div class="h1 text-center mb8">Your <em style="color:var(--soft);">Move</em></div>
+  <div class="sub text-center">START A ROOM OR ENTER ONE</div>
+  <div class="card card-glow" style="cursor:pointer;" onclick="goToHostSetup()">
+    <span style="font-size:36px;display:block;margin-bottom:12px;">👑</span>
+    <div style="font-family:var(--font-head);font-size:24px;margin-bottom:6px;">Host a Room</div>
+    <div style="font-size:11px;color:var(--dim);line-height:1.7;">You create it. You set the count. You share the code. Your night.</div>
+  </div>
+  <div class="card" style="cursor:pointer;" onclick="goTo('sc-join')">
+    <span style="font-size:36px;display:block;margin-bottom:12px;">🔑</span>
+    <div style="font-family:var(--font-head);font-size:24px;margin-bottom:6px;">Join a Room</div>
+    <div style="font-size:11px;color:var(--dim);line-height:1.7;">Got a 6-digit code? Enter it and step inside.</div>
+  </div>
+</div>
+</div>
+
+<!-- ████ HOST SETUP ████ -->
+<div class="screen" id="sc-host">
+<div class="si">
+  <div class="topbar"><button class="back-btn" onclick="goBack('sc-hub')">← BACK</button><div style="font-size:9px;letter-spacing:3px;color:var(--dim);">HOST SETUP</div></div>
+  <div class="h1">Set the <em style="color:var(--soft);">Room</em></div>
+  <div class="sub" id="hostSub">HOW MANY JOINING?</div>
+  <div class="count-row" id="cntRow">
+    <button class="cnt-btn" onclick="selectCount(1)">1</button>
+    <button class="cnt-btn" onclick="selectCount(2)">2</button>
+    <button class="cnt-btn" onclick="selectCount(3)">3</button>
+    <button class="cnt-btn" onclick="selectCount(4)">4</button>
+    <button class="cnt-btn" onclick="selectCount(5)">5</button>
+  </div>
+  <div class="card card-glow text-center mt20">
+    <div style="font-size:9px;letter-spacing:4px;color:var(--dim);margin-bottom:10px;">YOUR ROOM CODE</div>
+    <div class="room-code" id="rcDisplay">——</div>
+    <div style="font-size:10px;color:var(--dim);margin-bottom:14px;">Share this with your guests</div>
+    <button class="btn btn-outline" onclick="copyCode()" id="copyBtn">⧉ &nbsp;COPY CODE</button>
+  </div>
+  <div style="text-align:center;font-size:11px;color:var(--dim);margin:16px 0;line-height:2;">
+    Waiting for <span id="waitN" style="color:var(--bright);">—</span> guest(s)<br>
+    <span id="joinedN" style="color:var(--spark);">0</span> joined so far
+  </div>
+  <div class="card hidden" id="simNote" style="border-color:rgba(155,48,255,.25);">
+    <div style="font-size:9px;letter-spacing:2px;color:var(--bright);margin-bottom:8px;">DEMO MODE</div>
+    <div style="font-size:11px;color:var(--dim);line-height:1.7;">Guest profiles are simulated. Press Start when ready.</div>
+  </div>
+  <button class="btn btn-primary btn-full mt20 hidden" id="hostGo" onclick="launchLobby()">BEGIN THE NIGHT ▶</button>
+</div>
+</div>
+
+<!-- ████ JOIN ████ -->
+<div class="screen" id="sc-join">
+<div class="si" style="display:flex;flex-direction:column;justify-content:center;min-height:100vh;">
+  <div class="topbar"><button class="back-btn" onclick="goBack('sc-hub')">← BACK</button><div style="font-size:9px;letter-spacing:3px;color:var(--dim);">JOIN</div></div>
+  <div class="h1">Enter the <em style="color:var(--soft);">Code</em></div>
+  <div class="sub">6-DIGIT ROOM CODE</div>
+  <input type="text" id="joinCode" class="inp code-inp" maxlength="6" placeholder="000000" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+  <button class="btn btn-primary btn-full mt20" onclick="joinRoom()">ENTER THE ROOM ▶</button>
+</div>
+</div>
+
+<!-- ████ LOBBY ████ -->
+<div class="screen" id="sc-lobby">
+<div class="si">
+  <div class="topbar"><div class="brand">V<span class="brand-dot">◆</span>IOLET</div><div style="font-size:9px;letter-spacing:3px;color:var(--dim);">THE LOBBY</div></div>
+  <div class="h2 mb8">The Room <em style="color:var(--soft);">Awaits</em></div>
+  <div style="font-size:10px;letter-spacing:2px;color:var(--dim);margin-bottom:4px;">Code: <span id="lobbyCode" style="color:var(--bright);letter-spacing:4px;font-family:var(--font-head);font-size:16px;"></span></div>
+  <div class="stage-path mt16">
+    <div class="snode sn-spark">🕯 SPARK</div><div class="sarrow">→</div>
+    <div class="snode sn-heat">🔥 HEAT</div><div class="sarrow">→</div>
+    <div class="snode sn-inf">⚡ INFERNO</div>
+  </div>
+  <div style="font-size:10px;color:var(--dim);margin-bottom:4px;letter-spacing:1.5px;">PLAYERS IN THE ROOM</div>
+  <div class="lobby-grid" id="lobbyGrid"></div>
+  <div class="card" style="border-color:rgba(155,48,255,.25);text-align:center;">
+    <div style="font-size:10px;color:var(--dim);line-height:1.8;">Profiles are <strong style="color:var(--bright);">blurred</strong> until the game starts. Every answer you gave becomes part of your personalised dares.</div>
+  </div>
+  <button class="btn btn-primary btn-full mt20" onclick="startGame()">START THE GAME ▶</button>
+</div>
+</div>
+
+<!-- ████ SPARK ████ -->
+<div class="screen" id="sc-spark">
+<div class="si">
+  <div class="topbar"><div class="brand">V<span class="brand-dot">◆</span>IOLET</div><div class="stage-badge sb-spark">🕯 SPARK</div></div>
+  <div class="stage-path"><div class="snode sn-spark">🕯 SPARK</div><div class="sarrow">→</div><div class="snode">🔥 HEAT</div><div class="sarrow">→</div><div class="snode">⚡ INFERNO</div></div>
+  <div class="text-center">
+    <div style="font-size:9px;letter-spacing:4px;color:var(--dim);">TIME REMAINING</div>
+    <div class="timer-disp" id="tSpark">10:00</div>
+    <div class="pbar"><div class="pf pf-spark" id="bSpark" style="width:100%;"></div></div>
+    <div style="font-size:9px;letter-spacing:2px;color:var(--spark);">MILD · SENSUAL OPENER</div>
+  </div>
+  <div class="hr"></div>
+  <div style="font-size:10px;letter-spacing:2px;color:var(--dim);margin-bottom:4px;">YOUR DARE — PICK ONE</div>
+  <div style="font-size:11px;color:var(--dim);margin-bottom:12px;">Tap your dare. Execute it. The room is watching.</div>
+  <div class="dare-opts" id="dSpark"></div>
+  <div class="flex fc mt12 hidden" id="sparkAct">
+    <button class="btn btn-spark" onclick="completeDare('spark')">✓ DONE</button>
+    <button class="btn btn-outline" onclick="skipDare('spark')">↷ SKIP</button>
+  </div>
+  <div class="hidden" id="sparkNext"><button class="btn btn-primary btn-full mt20" onclick="goToHeat()">NEXT: 🔥 HEAT ▶</button></div>
+</div>
+</div>
+
+<!-- ████ HEAT ████ -->
+<div class="screen" id="sc-heat">
+<div class="si">
+  <div class="topbar"><div class="brand">V<span class="brand-dot">◆</span>IOLET</div><div class="stage-badge sb-heat">🔥 HEAT</div></div>
+  <div class="stage-path"><div class="snode sn-done">🕯 SPARK</div><div class="sarrow">→</div><div class="snode sn-heat">🔥 HEAT</div><div class="sarrow">→</div><div class="snode">⚡ INFERNO</div></div>
+  <div class="text-center">
+    <div style="font-size:9px;letter-spacing:4px;color:var(--dim);">TIME REMAINING</div>
+    <div class="timer-disp" id="tHeat">20:00</div>
+    <div class="pbar"><div class="pf pf-heat" id="bHeat" style="width:100%;"></div></div>
+    <div style="font-size:9px;letter-spacing:2px;color:var(--heat);">EXPERT · 1-ON-1 PAIRINGS</div>
+  </div>
+  <div class="hr"></div>
+  <div id="heatPair"></div>
+  <div style="font-size:10px;letter-spacing:2px;color:var(--dim);margin-bottom:10px;" id="hRndLbl">ROUND 1 · YOUR DARE</div>
+  <div class="dare-opts" id="dHeat"></div>
+  <div class="flex fc mt12 hidden" id="heatAct">
+    <button class="btn btn-heat" onclick="completeDare('heat')">✓ DONE</button>
+    <button class="btn btn-outline" onclick="skipDare('heat')">↷ SKIP</button>
+  </div>
+  <div class="hidden" id="heatNext"><button class="btn btn-outline btn-full mt16" onclick="nextHeatRound()">NEXT PAIR ▶</button></div>
+  <div class="hidden" id="heatEnd"><button class="btn btn-primary btn-full mt16" onclick="goToInferno()">NEXT: ⚡ INFERNO ▶</button></div>
+</div>
+</div>
+
+<!-- ████ INFERNO ████ -->
+<div class="screen" id="sc-inf">
+<div class="si">
+  <div class="topbar"><div class="brand">V<span class="brand-dot">◆</span>IOLET</div><div class="stage-badge sb-inf">⚡ INFERNO</div></div>
+  <div class="stage-path"><div class="snode sn-done">🕯 SPARK</div><div class="sarrow">→</div><div class="snode sn-done">🔥 HEAT</div><div class="sarrow">→</div><div class="snode sn-inf">⚡ INFERNO</div></div>
+  <div class="text-center">
+    <div style="font-size:9px;letter-spacing:4px;color:var(--dim);">TIME REMAINING</div>
+    <div class="timer-disp" id="tInf" style="color:var(--inferno);">20:00</div>
+    <div class="pbar"><div class="pf pf-inf" id="bInf" style="width:100%;"></div></div>
+    <div style="font-size:9px;letter-spacing:2px;color:var(--inferno);">EXTREME · NO CHOICES · FULL ROOM</div>
+  </div>
+  <div class="hr"></div>
+  <div style="font-size:10px;color:var(--dim);margin-bottom:8px;letter-spacing:1.5px;" id="infDareN">GROUP DARE 1 OF 10</div>
+  <div class="card card-glow" id="infDareCard">
+    <div class="dare-text" id="infDareText"></div>
+    <div class="dare-tag tg-inf mt12">INFERNO</div>
+  </div>
+  <div class="flex fc mt16">
+    <button class="btn btn-inf" onclick="nextInfDare()">NEXT DARE ⚡</button>
+  </div>
+  <div class="hidden" id="infEnd"><button class="btn btn-primary btn-full mt20" onclick="goToResults()">SEE THE VERDICT ▶</button></div>
+</div>
+</div>
+
+<!-- ████ RESULTS ████ -->
+<div class="screen" id="sc-results">
+<div class="si">
+  <div class="topbar"><div class="brand">V<span class="brand-dot">◆</span>IOLET</div><div style="font-size:9px;letter-spacing:3px;color:var(--dim);">THE VERDICT</div></div>
+  <div class="text-center">
+    <div style="font-size:56px;margin-bottom:8px;">👑</div>
+    <div style="font-family:var(--font-head);font-size:34px;letter-spacing:2px;" id="rWinner"></div>
+    <div class="sub mt8">SCORES BY DARE COMPLETION</div>
+  </div>
+  <div class="card card-glow" id="rScores"></div>
+  <div class="card mt12" style="border-color:rgba(80,200,100,.25);text-align:center;">
+    <div style="font-size:9px;letter-spacing:3px;color:var(--spark);margin-bottom:8px;">WINNER REWARD</div>
+    <div style="font-family:var(--font-head);font-size:20px;margin-bottom:10px;">Rematch Invitation</div>
+    <div style="font-size:11px;color:var(--dim);line-height:1.7;" id="rRematchNote"></div>
+  </div>
+  <div class="flex mt20" style="gap:10px;">
+    <button class="btn btn-outline" style="flex:1;justify-content:center;" onclick="openRematch()">SEND REMATCH</button>
+    <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="newGame()">NEW ROOM</button>
+  </div>
+</div>
+</div>
+
+</div><!-- /app -->
+
+<!-- REMATCH MODAL -->
+<div class="modal" id="rematchModal">
+  <div class="modal-box fadein">
+    <div style="font-size:40px;margin-bottom:12px;">🔄</div>
+    <div style="font-family:var(--font-head);font-size:26px;margin-bottom:8px;">Private Rematch</div>
+    <div style="font-size:11px;color:var(--dim);line-height:1.7;margin-bottom:20px;">Choose who you want alone. They'll receive a discreet invitation.</div>
+    <div id="rematchList" style="margin-bottom:20px;"></div>
+    <button class="btn btn-outline btn-full" onclick="closeRematch()">CLOSE</button>
+  </div>
+</div>
+
+<!-- SECTION SPLASH -->
+<div class="sec-splash gone" id="secSplash">
+  <div class="splash-num" id="splashNum">01</div>
+  <div class="splash-name" id="splashName">YOUR BODY</div>
+  <div class="splash-questions" id="splashQ">Q 1 – 10</div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════
+const S = {
+  profile:{name:'',gender:'',photo:'',answers:{}},
+  isHost:false,roomCode:'',playerCount:0,
+  players:[],scores:{},
+  heatIdx:0,infIdx:0,
+  infDares:[],timers:{},
+  daresDone:{spark:false,heat:false}
+};
+
+// ══════════════════════════════════════════════════════════════
+// 69 QUESTIONS
+// ══════════════════════════════════════════════════════════════
+function buildQuestions(gender){
+  const M = gender==='M', F = gender==='F';
+  return [
+    // ── SECTION 1: YOUR BODY (Q1-Q10) ──
+    {s:'YOUR BODY',q:'How tall are you?',k:'height',o:["Under 5'2\"","5'2\" – 5'5\"","5'5\" – 5'8\"","5'8\" – 5'11\"","Over 5'11\""]},
+    {s:'YOUR BODY',q:'Your body build?',k:'build',o:['Slim','Athletic / Toned','Average','Muscular / Buff','Curvy','Plus Size']},
+    M?{s:'YOUR BODY',q:'Your size down there?',k:'size',o:['Average (5"–6")','Above average (6"–7")','Large (7"–8")','XL (8"+)','Prefer not to say']}
+     :{s:'YOUR BODY',q:'Your bra / chest size?',k:'chestSize',o:['Small (A–B)','Medium (C)','Full (D)','Very full (DD+)','Prefer not to say']},
+    M?{s:'YOUR BODY',q:'Your ass?',k:'ass',o:['Flat','Small','Medium','Bubble / Round','Large']}
+     :{s:'YOUR BODY',q:'Your ass and hips?',k:'ass',o:['Flat','Small','Medium','Thick & Round','Very large & wide']},
+    {s:'YOUR BODY',q:'Your skin tone?',k:'skin',o:['Fair / Light','Wheatish / Medium','Olive / Tan','Brown','Dark / Deep']},
+    {s:'YOUR BODY',q:'Your grooming?',k:'groom',o:['Fully waxed / clean','Partially groomed','Natural / minimal','Varies by mood']},
+    {s:'YOUR BODY',q:'Your best physical feature?',k:'bestFeat',o:['Face / Lips','Chest / Breasts','Ass','Abs / Core','Legs','Full body — all of it']},
+    {s:'YOUR BODY',q:'Your body confidence level?',k:'confidence',o:['Still building it','Comfortable but selective','Very confident','Love every inch — zero shame']},
+    {s:'YOUR BODY',q:'The energy your body gives off?',k:'bodyEnergy',o:['Soft & gentle','Intense & magnetic','Playful & teasing','Raw & animalistic']},
+    {s:'YOUR BODY',q:'When you want someone, your body language does what?',k:'bodyLang',o:['I get very still and focused on them','I move closer and touch more','I make deep, sustained eye contact','I become restless and fidgety']},
+
+    // ── SECTION 2: ROLE & DOMINANCE (Q11-Q18) ──
+    {s:'ROLE & DOMINANCE',q:'In bed, you are naturally…?',k:'role',o:['Dominant — I take charge completely','Submissive — I surrender fully','Switch — depends on my mood','Equal — always matched energy']},
+    {s:'ROLE & DOMINANCE',q:'You prefer partners who are…?',k:'prefRole',o:['Dominant — take charge of me','Submissive — give me control','Matched energy exactly','Opposite to whatever I am']},
+    {s:'ROLE & DOMINANCE',q:'Do you enjoy giving commands during intimacy?',k:'giveCommands',o:['Yes — I direct everything naturally','Sometimes — when the mood hits','Rarely','Never — I let actions speak']},
+    {s:'ROLE & DOMINANCE',q:'Do you enjoy receiving commands?',k:'recvCommands',o:['Yes — being told what to do turns me on completely','Sometimes','I prefer to decide','Never — I do not take orders']},
+    {s:'ROLE & DOMINANCE',q:'Physical assertiveness — what is yours?',k:'assertive',o:['I initiate everything every time','I wait to be initiated, then I take over','I follow their lead completely','I match and mirror their exact energy']},
+    {s:'ROLE & DOMINANCE',q:'Eye contact during intimacy?',k:'eyeContact',o:['Intense — I hold it the entire time','Sometimes — depends on the moment','I prefer to avoid it','I close my eyes and go inward']},
+    {s:'ROLE & DOMINANCE',q:'Your tempo preference?',k:'tempo',o:['Slow & deliberate — every second matters','Medium — rhythm and build','Fast & intense — no mercy','All of it — starts slow, ends fast and hard']},
+    {s:'ROLE & DOMINANCE',q:'First touch — where does it land?',k:'firstTouch',o:['Face / jaw','Neck / collarbone','Waist / hips','Hair — I grab it','Wherever my hands land first']},
+
+    // ── SECTION 3: WHAT YOU GIVE (Q19-Q26) ──
+    {s:'WHAT YOU GIVE',q:'How do you kiss?',k:'kissStyle',o:['Soft and slow — I tease','Deep and passionate','Aggressive — I take their breath','All of the above, it builds']},
+    {s:'WHAT YOU GIVE',q:'Oral — giving?',k:'oralGive',o:['Love it — one of my favourite things','Like it — happy to do it','Neutral','Not my thing']},
+    {s:'WHAT YOU GIVE',q:'Hands and fingers — how active are you?',k:'handsGive',o:['Very skilled — I explore everything','I use them constantly and aggressively','Moderately — depends on the moment','Not usually — I rely on other things']},
+    {s:'WHAT YOU GIVE',q:'Biting — do you bite?',k:'biteGive',o:['Yes — neck, shoulder, lip, hard','Light nibbles and nips','Occasional love bites','I do not bite']},
+    {s:'WHAT YOU GIVE',q:'Scratching — do you scratch?',k:'scratchGive',o:['Yes — back, shoulders, thighs','Light trailing scratches only','Rarely','No']},
+    {s:'WHAT YOU GIVE',q:'Hair pulling — do you pull?',k:'hairGive',o:['Yes — firmly and deliberately','Light grip / hold at the scalp','Rarely','No']},
+    {s:'WHAT YOU GIVE',q:'Spanking — do you spank?',k:'spankGive',o:['Yes — confidently and firmly','Light tap / pat','Rarely','No']},
+    {s:'WHAT YOU GIVE',q:'Light choking / hand on throat — you?',k:'chokeGive',o:['Yes — I do this naturally','Open to it, will try','Not usually','Hard no — never']},
+
+    // ── SECTION 4: WHAT YOU RECEIVE (Q27-Q34) ──
+    {s:'WHAT YOU RECEIVE',q:'Being kissed — how?',k:'kissRecv',o:['Softly and slowly, I want to feel every moment','Deeply and passionately','Aggressively — take my breath','However they want — I surrender to their style']},
+    {s:'WHAT YOU RECEIVE',q:'Oral — receiving?',k:'oralRecv',o:['Love it — I could stay here forever','Like it','Neutral','Not my preference']},
+    {s:'WHAT YOU RECEIVE',q:'Hands on you — how?',k:'handsRecv',o:['Touch me everywhere with no restraint','Specific zones only — I will guide them','Wherever they choose — I trust them','I prefer to be asked first']},
+    {s:'WHAT YOU RECEIVE',q:'Being bitten?',k:'biteRecv',o:['Yes — neck and shoulder especially','Light only — nothing that marks','No biting on me','As hard as they want — I like the marks']},
+    {s:'WHAT YOU RECEIVE',q:'Being scratched?',k:'scratchRecv',o:['Yes — back and thighs','Light only','No','Anywhere, as hard as they want']},
+    {s:'WHAT YOU RECEIVE',q:'Hair pulled on you?',k:'hairRecv',o:['Yes — firmly, I love it','Light grip is fine','Not for me','As hard as they want']},
+    {s:'WHAT YOU RECEIVE',q:'Being spanked?',k:'spankRecv',o:['Yes — I enjoy it and want more','Light tap only','No','As hard as they want']},
+    {s:'WHAT YOU RECEIVE',q:'Light choking on you?',k:'chokeRecv',o:['Yes — I love the sensation','Open to trying it tonight','No','Hard no — never']},
+
+    // ── SECTION 5: ACTS & POSITIONS (Q35-Q43) ──
+    {s:'ACTS & POSITIONS',q:'Your favourite position category?',k:'positions',o:['Face-to-face — intimate and connected','From behind — deep and physical','On top — I control everything','On the bottom — they control me','All of the above — I love variety']},
+    {s:'ACTS & POSITIONS',q:'Favourite tempo in a position?',k:'posTempo',o:['Slow grinding — every inch deliberate','Steady rhythm — build to the peak','Fast and rough — no holding back','Mixed — slow start, brutal finish']},
+    {s:'ACTS & POSITIONS',q:'How long do you usually go?',k:'duration',o:['Under 30 minutes','30–60 minutes','1–2 hours','2+ hours — I am built for endurance']},
+    {s:'ACTS & POSITIONS',q:'Multiple rounds?',k:'rounds',o:['One and done — but absolutely intense','2–3 rounds comfortably','As many as possible — I recover fast','Depends entirely on the partner']},
+    {s:'ACTS & POSITIONS',q:'Dirty talk during intimacy?',k:'dirtyTalk',o:['I love giving it — I narrate everything explicitly','I love receiving it — tell me exactly what to do','Both — full back-and-forth conversation','Silent — actions only, no words']},
+    {s:'ACTS & POSITIONS',q:'How loud are you?',k:'loudness',o:['Very quiet — it is all internal','Some sounds — cannot fully control it','Moderately vocal','Loud — I do not hold anything back']},
+    M?{s:'ACTS & POSITIONS',q:'Climax — where?',k:'climax',o:['Inside','Pull out — outside','On their body specifically','Oral / they swallow','Wherever in the moment']}
+     :{s:'ACTS & POSITIONS',q:'Climax — preference?',k:'climax',o:['Inside','Outside — on me','On a specific part of my body','Oral','Wherever — I do not control it']},
+    {s:'ACTS & POSITIONS',q:'Afterplay?',k:'afterplay',o:['Hold me close — I need it','Quick recovery then go again','I get up immediately — done','Varies completely by mood and partner']},
+    {s:'ACTS & POSITIONS',q:'Toys?',k:'toys',o:['I use them on partners aggressively','I enjoy them used on me','Both ways — freely','No toys']},
+
+    // ── SECTION 6: KINKS & FANTASIES (Q44-Q55) ──
+    {s:'KINKS & FANTASIES',q:'Group play?',k:'groupPlay',o:['Full participant — I want everyone involved','I prefer to watch only','I have fantasised but never done it','Not for me']},
+    {s:'KINKS & FANTASIES',q:'Being watched while intimate?',k:'voyExhib',o:['Turns me on intensely — I perform better watched','Interesting idea — open to it tonight','Makes me uncomfortable','Hard no']},
+    {s:'KINKS & FANTASIES',q:'Watching others be intimate?',k:'watching',o:['Yes — I love it, it drives me wild','Curious and open','Neutral — do not mind either way','Rather not']},
+    {s:'KINKS & FANTASIES',q:'Roleplay?',k:'roleplay',o:['Love it — I commit and go full character','Open to trying tonight','Depends on the scenario','Not my thing']},
+    {s:'KINKS & FANTASIES',q:'Power fantasy?',k:'powerFant',o:['Being completely controlled — no decisions at all','Controlling someone completely','Power exchange — it shifts between us','No power dynamic interest']},
+    {s:'KINKS & FANTASIES',q:'Restraints / bondage?',k:'bondage',o:['Tie me up — I want to be restrained','I want to tie them — I hold the control','Both / take turns freely','No restraints at all']},
+    {s:'KINKS & FANTASIES',q:'Blindfolds?',k:'blindfold',o:['On me — yes, completely','On them — yes, I want them blind','Both freely','No blindfolds']},
+    {s:'KINKS & FANTASIES',q:'Public / semi-public risk?',k:'publicRisk',o:['The thrill is the entire point for me','Fantasy only — not in real life','Neutral / never thought about it','Hard no']},
+    {s:'KINKS & FANTASIES',q:'Edging — controlling climax?',k:'edging',o:['Edge me — I love the denial and torture','I want to edge someone — I control their release','Both freely','Not interested']},
+    {s:'KINKS & FANTASIES',q:'Temperature play — ice and heat?',k:'tempPlay',o:['Ice on my body — yes, all over','Warm wax — I am curious','Both, yes','No — hard limit']},
+    {s:'KINKS & FANTASIES',q:'Your deepest unexplored fantasy?',k:'deepFant',o:['Full group scene — no limits, everyone involved','Complete stranger encounter — no names','Being someones total obsession for one night','Complete power exchange — total control or total surrender','Outdoor / high-risk location','Being the one person in the room everyone wants']},
+    {s:'KINKS & FANTASIES',q:'What excites you most entering this game?',k:'excitement',o:['The anticipation — tension before anything happens','The unpredictable — I have no idea what is next','The specific person I am being paired with','Letting go of all control completely','Taking control and setting everyone elses energy']},
+
+    // ── SECTION 7: LIMITS (Q56-Q60) ──
+    {s:'YOUR LIMITS',q:'What is always off limits tonight?',k:'hardLimits',o:['Anything that leaves visible marks','Humiliation or verbal degradation','Pain beyond light sensation','Nothing — I have no limits tonight','I will communicate in the moment']},
+    {s:'YOUR LIMITS',q:'Emotional connection needed for intimacy?',k:'emotionNeed',o:['Always — without it I cannot fully engage','Helps but is not required at all','Prefer none — purely physical','Completely irrelevant to me']},
+    {s:'YOUR LIMITS',q:'Playing with near-strangers?',k:'strangerPlay',o:['Completely fine — easier than with someone I know','Need a short warm-up, then I am ready','Difficult but I will push through tonight','Very hard for me even with effort']},
+    {s:'YOUR LIMITS',q:'Recording / photos?',k:'recording',o:['Absolutely no — never','No face visible — body only is okay','Consensual — I approve each one','Open to everything']},
+    {s:'YOUR LIMITS',q:'Jealousy in group settings?',k:'jealousy',o:['None — I enjoy watching it happen','Mild — I can manage it','I get possessive — noted and handled','Strong — group settings are not for me']},
+
+    // ── SECTION 8: EXPERIENCE (Q61-Q65) ──
+    {s:'YOUR EXPERIENCE',q:'Overall intimate experience level?',k:'expLevel',o:['Beginner — still learning everything','Intermediate — know what I like','Experienced — very few surprises','Very experienced — almost nothing is new']},
+    {s:'YOUR EXPERIENCE',q:'Group intimate experience?',k:'groupExp',o:['Never — tonight would be a first','Once or twice','Several times','Its a regular part of my life']},
+    {s:'YOUR EXPERIENCE',q:'BDSM / kink experience?',k:'bdsmExp',o:['None — completely new to this','Light — some basics explored','Moderate — several scenes','Deep — well practised and knowledgeable']},
+    {s:'YOUR EXPERIENCE',q:'Most people you have been intimate with at once?',k:'maxPeople',o:['Just 1','2','3–4','5 or more']},
+    {s:'YOUR EXPERIENCE',q:'Your longest intimate session ever?',k:'maxTime',o:['Under 30 minutes','30–60 minutes','1–2 hours','3+ hours']},
+
+    // ── SECTION 9: TONIGHT (Q66-Q69) ──
+    {s:'TONIGHT',q:'Physical contact comfort level tonight?',k:'contactLevel',o:['Full contact — anything goes','Above the waist and hands only','No direct skin contact','Dare by dare — I will decide in the moment']},
+    {s:'TONIGHT',q:'Your safe signal for this game?',k:'safeSignal',o:['Say "VIOLET" — game pauses immediately','Thumbs down — no questions asked','Cross both arms — everyone stops','Tap twice on the nearest surface']},
+    {s:'TONIGHT',q:'How are you feeling right now?',k:'feeling',o:['Nervous but very excited — best combination','Fully ready — absolutely lets go','Cautious but genuinely open','Here for absolute chaos — no brakes']},
+    {s:'TONIGHT',q:'Tonight, you want to…?',k:'intention',o:['Be completely surprised — I give up all control','Take charge and set the energy for the whole room','Let go of everything and feel every single moment','Watch it all unfold around me first, then strike','Be the one person in this room that everyone remembers']},
+  ];
+}
+
+let Qs = [], qIdx = 0;
+
+// ══════════════════════════════════════════════════════════════
+// SIMULATED PLAYERS
+// ══════════════════════════════════════════════════════════════
+const FP = [
+  {name:'Zara',build:'Curvy',role:'Dominant',deepFant:'Being someone\'s obsession',emoji:'🌙',gender:'F'},
+  {name:'Priya',build:'Slim / Athletic',role:'Submissive',deepFant:'Complete surrender',emoji:'✨',gender:'F'},
+  {name:'Nisha',build:'Petite',role:'Switch',deepFant:'Power exchange',emoji:'🖤',gender:'F'},
+  {name:'Maya',build:'Plus Size',role:'Dominant',deepFant:'Group scene',emoji:'🔥',gender:'F'},
+  {name:'Aanya',build:'Slim / Athletic',role:'Submissive',deepFant:'Stranger encounter',emoji:'🌸',gender:'F'},
+];
+const MP = [
+  {name:'Arjun',build:'Muscular',role:'Dominant',deepFant:'Full group scene',emoji:'⚡',gender:'M'},
+  {name:'Dev',build:'Athletic',role:'Switch',deepFant:'Power exchange',emoji:'🌑',gender:'M'},
+  {name:'Rohan',build:'Muscular',role:'Dominant',deepFant:'Being watched',emoji:'🔥',gender:'M'},
+  {name:'Karan',build:'Athletic',role:'Submissive',deepFant:'Stranger encounter',emoji:'🖤',gender:'M'},
+  {name:'Veer',build:'Slim',role:'Switch',deepFant:'Outdoor risk',emoji:'✨',gender:'M'},
+];
+
+// ══════════════════════════════════════════════════════════════
+// DARE BANKS — PHYSICAL INSTRUCTION SCENES
+// ══════════════════════════════════════════════════════════════
+const SPARK_DARES = [
+  {t:"Walk directly to {partner}. Stand close enough to feel their warmth. Put one hand on the back of their neck — slowly. Tilt their head back slightly. Hold them exactly like that for 15 seconds. Dont kiss them yet. Just hold.",tag:'PHYSICAL · TENSION'},
+  {t:"Sit facing {partner}. Place their hands on your thighs. Keep their hands pressed there. Hold sustained eye contact without breaking it for 20 full seconds. Then guide their hands exactly where you want them to go.",tag:'TOUCH · LEAD'},
+  {t:"Stand behind {partner}. Put both hands on their shoulders. Slowly run your hands down their arms to their wrists. Bring their wrists gently behind their back and hold them there. 10 seconds. Feel their reaction.",tag:'PHYSICAL · CONTROL'},
+  {t:"Lean {partner} against the nearest wall. Press your body against theirs. One hand on the wall beside their head. Look at them for 10 seconds. Then bring your mouth to their ear and whisper exactly what you plan to do to them tonight.",tag:'POSITION · WHISPER'},
+  {t:"{partner} closes their eyes. You have 30 seconds to touch any three parts of their body — slowly and deliberately. No rushing. Make every point of contact land with full intention. They must stay still.",tag:'TOUCH · SENSORY'},
+  {t:"Trace {partner}'s collarbone with one finger from one shoulder across to the other while holding eye contact. Then move your finger slowly down the centre of their chest. Stop. Hold your hand flat against their chest. Feel them breathe.",tag:'TRACE · INTIMATE'},
+  {t:"Take {partner}'s face in both your hands. Study them for 10 full seconds. Then turn their head to expose their neck completely. Run your lips — barely touching, not kissing — from below their ear to the base of their collarbone.",tag:'NECK · TEASE'},
+  {t:"Take {partner}'s hand. Press it flat against your chest so they feel your heartbeat. Tell them — out loud, clearly — one specific thing about them from their profile that is making your pulse run faster right now.",tag:'REVEAL · INTIMATE'},
+  {t:"You and {partner} — face to face, as close as physically possible without touching. Stay exactly there for 30 seconds. Feel every breath between you. The first one to move first loses. The first one to move also wins.",tag:'TENSION · PROXIMITY'},
+  {t:"Take {partner}'s wrists gently and pin them above their head against the wall. Look at them directly. Hold that position for 15 seconds. Then let their wrists go without saying a single word. Walk away one step.",tag:'RESTRAINT · CONTROL'},
+  {t:"Sit behind {partner}, both of you facing the same direction. Put your arms around them from behind and hold them — really hold them, full body contact — for 45 seconds. No talking. Just presence, warmth, and breath on their neck.",tag:'HOLD · CLOSE'},
+  {t:"Run both thumbs up {partner}'s neck slowly — starting from their collarbone, up the sides, to their jaw. Hold their face in your hands at the top. Look at them. Say one single word that describes exactly how they make you feel.",tag:'NECK · FACE · WORD'},
+];
+
+const HEAT_DARES = [
+  {t:"{you} — sit at the very edge of the surface. {partner} — step between their legs and stand there. {you}: both hands behind {partner}'s thighs, pull them all the way in. {partner}: hands first to their face, then slowly down to their neck. Both of you — breathe. Hold this for 30 seconds before either of you does anything else.",tag:'POSITION · PAIRED'},
+  {t:"{partner} — lie down completely. {you} — position yourself above them, hands planted on either side of their head. Dont let your body touch theirs yet. Hold that gap. Hold the tension for 20 full seconds. Then lower yourself — very slowly — until your body makes full contact with theirs.",tag:'ABOVE · CONTACT'},
+  {t:"{you} — pull {partner}'s hair back firmly with one hand, exposing their entire neck. Hold it there. Spend 30 seconds with your mouth moving along their neck — not kissing, just warm breath and barely-there lips from collar to ear. Then bite — light, deliberate, at the neck.",tag:'HAIR · NECK · BITE'},
+  {t:"{partner}: both hands behind your back. {you}: you have 60 seconds to use both hands to explore their upper body — neck, jaw, collarbones, chest, shoulders. Slow. Systematic. You're learning every inch of them by touch.",tag:'HANDS · EXPLORE'},
+  {t:"{you} — take {partner} by the wrist and guide them into exactly the physical position you want them in. Once they are positioned — tell them clearly and out loud what they are about to feel. Then deliver it.",tag:'POSITION · COMMAND'},
+  {t:"{you} — against the wall. {partner} — walk toward them slowly, press them firmly against the wall with your full body weight. Both hands on their hips. Pin them. Hold that energy completely still for 30 seconds. Dont move, do not speak. Just pressure.",tag:'PIN · WALL'},
+  {t:"{partner}: close your eyes. {you}: spend 45 seconds with both hands on {partner}'s face, neck, collarbone, and hair — slowly, deliberately, as though you are memorising the exact texture and shape of them. {partner}: stay completely still and receive it.",tag:'MEMORISE · FACE'},
+  {t:"{you}: pull {partner} onto your lap, facing you, legs around your waist. Hands on their waist — hold them still. Make direct eye contact. Tell them, in explicit detail, exactly what you want them to do next. They decide whether to do it.",tag:'LAP · COMMAND · CHOICE'},
+  {t:"{you}: stand behind {partner}. Both hands grip their shoulders firmly. Slowly, with real pressure, move your hands down their back vertebra by vertebra. Stop at their lower back. Apply steady inward pressure with both palms. Ask them quietly — do they want more?",tag:'BACK · PRESSURE · ASK'},
+  {t:"{you}: lie down flat. {partner}: position yourself over them however you choose — sit, kneel, hover. {you}: hands find {partner}'s hips, but you may not move them. Feel the weight. The warmth. The proximity. Hold that for 30 seconds.",tag:'OVER · HOLD · WEIGHT'},
+  {t:"{you} and {partner}: face to face, hands interlocked. One of you slowly backs the other into the nearest wall. The one against the wall — surrender completely. Hands above head. No resistance for 30 seconds. The other holds them there.",tag:'BACK · SURRENDER'},
+  {t:"{you}: sit or lie back. {partner}: use your mouth only — no hands — to explore from their collarbone to their jaw. Lips, breath, tongue. No kissing on the mouth yet. Take the full 45 seconds. Cover every inch between those two points.",tag:'MOUTH · EXPLORE · NO HANDS'},
+];
+
+const INF_DARES = [
+  {t:"HOST stands at the centre of the room. Every other player chooses a position around the host — one at each side, one behind, one in front. On hosts signal, all players simultaneously reach out and make deliberate contact with the host — neck, shoulders, waist, hair. Host stays completely still for 60 seconds. No speaking from anyone. Just full multi-point sensation.",tag:'GROUP · HOST CENTRE'},
+  {t:"Full circle, everyone facing inward. Host points to one player. That player sits in the centre and closes their eyes. Every other player spends 30 seconds making slow contact with that players arms, neck, jaw, and hair simultaneously. Then rotate. Every player sits in the centre once.",tag:'CIRCLE · ROTATION'},
+  {t:"Host lies down. Assign zones: Player 1 — neck and jaw. Player 2 — shoulders and collarbone. Player 3 — arms and hands. Player 4 — inner legs and calves. Player 5 — ribs and stomach. All players begin on hosts command simultaneously. 45 seconds. Host is completely still.",tag:'HOST · FULL ZONE'},
+  {t:"Host selects one player to be Director for 3 minutes. Director physically arranges everyone else in the room into a position of their complete choosing — how they stand, sit, face, and touch. Once everyone is positioned, nobody moves or speaks for 60 seconds. The tension is the dare.",tag:'DIRECTOR · ARRANGEMENT'},
+  {t:"All players stand in a line facing the same direction. The person at the back grips the shoulders of the person in front and runs both hands slowly down their back. That person passes the sensation forward simultaneously. A wave of slow, deliberate touch travels through the entire line. Repeat 3 full passes.",tag:'LINE · WAVE · TOUCH'},
+  {t:"Host sits in the centre chair. Every other player has one assigned task: one uses both hands on hosts neck, one breathes directly at hosts ear, one traces hosts bare arm from shoulder to wrist slowly, one holds hosts hands face-up in their lap. All begin simultaneously. 45 seconds of complete multi-sensory contact.",tag:'HOST · MULTI-SENSATION'},
+  {t:"Pairs form — one host, one guest per pair. All pairs must mirror each others physical actions in real time. Host calls an action every 20 seconds: 'hands on waist' — 'pull them in close' — 'neck' — 'hold still' — 'breathe into their ear.' All pairs move together simultaneously.",tag:'MIRROR · SYNC · PAIRS'},
+  {t:"Everyone in the room simultaneously makes physical contact with one other person of their own choosing. You have 8 seconds to decide and move. You cannot choose the same person you chose last time. Hold that contact for 45 seconds. Host calls switch. Repeat 3 rounds.",tag:'CHOOSE · CONTACT · SWITCH'},
+  {t:"Host picks the order. Player 1 sits in the centre. Host kneels directly behind them, both hands gripping their shoulders firmly. Player 2 takes their hands and holds them open in their lap. Player 3 — mouth close to their neck, breathing but not touching yet. All three apply sensation simultaneously for 30 seconds. Rotate the centre position.",tag:'THREE-POINT · ROTATION'},
+  {t:"FINAL INFERNO — 90 seconds. No assigned roles. No instructions beyond this: every person in the room must make deliberate physical contact with every other person before time runs out. Host counts. No person is left untouched. What happens, happens.",tag:'OPEN · 90 SECONDS · NO RULES'},
+];
+
+// ══════════════════════════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════════════════════════
+let curSc = 'sc-age', scHist = [];
+function goTo(id){
+  const c = document.getElementById(curSc), n = document.getElementById(id);
+  c.classList.remove('active'); c.classList.add('exit');
+  setTimeout(()=>c.classList.remove('exit'),600);
+  n.classList.add('active'); scHist.push(curSc); curSc = id; n.scrollTop = 0;
+}
+function goBack(id){
+  const c = document.getElementById(curSc), p = document.getElementById(id);
+  c.classList.remove('active'); p.classList.add('active'); curSc = id;
+}
+
+// ══════════════════════════════════════════════════════════════
+// AGE GATE
+// ══════════════════════════════════════════════════════════════
+document.getElementById('ageBtn').addEventListener('click',()=>{
+  const dob = document.getElementById('dobIn').value;
+  if(!dob){alert('Please enter your date of birth.');return;}
+  const age = Math.floor((new Date()-new Date(dob))/(365.25*24*60*60*1000));
+  if(age<18){alert('You must be 18 or older to enter VIOLET.');return;}
+  goTo('sc-pstart');
+});
+
+// ══════════════════════════════════════════════════════════════
+// PROFILE START
+// ══════════════════════════════════════════════════════════════
+document.getElementById('photoIn').addEventListener('change',function(e){
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    S.profile.photo=ev.target.result;
+    document.getElementById('photoPreview').src=ev.target.result;
+    document.getElementById('photoPreview').style.display='block';
+    document.getElementById('photoIcon').style.display='none';
+  };
+  r.readAsDataURL(f);
+});
+
+function pickGender(g){
+  S.profile.gender=g;
+  document.getElementById('gM').className='gender-card'+(g==='M'?' male-sel':'');
+  document.getElementById('gF').className='gender-card'+(g==='F'?' female-sel':'');
+}
+
+document.getElementById('pStartBtn').addEventListener('click',()=>{
+  const name=document.getElementById('pName').value.trim();
+  if(!name){alert('Please enter your name.');return;}
+  if(!S.profile.gender){alert('Please select your gender.');return;}
+  S.profile.name=name;
+  Qs=buildQuestions(S.profile.gender);
+  qIdx=0;
+  goTo('sc-quiz');
+  showSectionSplash(0);
+});
+
+// ══════════════════════════════════════════════════════════════
+// SECTION SPLASH
+// ══════════════════════════════════════════════════════════════
+const SECTIONS=[
+  {name:'YOUR BODY',num:'01',range:'Q 1 – 10'},
+  {name:'ROLE & DOMINANCE',num:'02',range:'Q 11 – 18'},
+  {name:'WHAT YOU GIVE',num:'03',range:'Q 19 – 26'},
+  {name:'WHAT YOU RECEIVE',num:'04',range:'Q 27 – 34'},
+  {name:'ACTS & POSITIONS',num:'05',range:'Q 35 – 43'},
+  {name:'KINKS & FANTASIES',num:'06',range:'Q 44 – 55'},
+  {name:'YOUR LIMITS',num:'07',range:'Q 56 – 60'},
+  {name:'YOUR EXPERIENCE',num:'08',range:'Q 61 – 65'},
+  {name:'TONIGHT',num:'09',range:'Q 66 – 69'},
+];
+
+function showSectionSplash(qI){
+  const s=SECTIONS.find(sec=>sec.name===Qs[qI].s);
+  if(!s)return renderQ();
+  const isFirst=qI===0||Qs[qI].s!==Qs[qI-1]?.s;
+  if(!isFirst)return renderQ();
+  const sp=document.getElementById('secSplash');
+  document.getElementById('splashNum').textContent=s.num;
+  document.getElementById('splashName').textContent=s.name;
+  document.getElementById('splashQ').textContent=s.range;
+  sp.classList.remove('gone');
+  setTimeout(()=>{sp.classList.add('gone');setTimeout(()=>renderQ(),600);},1800);
+}
+
+// ══════════════════════════════════════════════════════════════
+// QUIZ
+// ══════════════════════════════════════════════════════════════
+function renderQ(){
+  if(qIdx>=Qs.length){finishQuiz();return;}
+  const q=Qs[qIdx];
+  document.getElementById('qNum').textContent=`${qIdx+1} / 69`;
+  document.getElementById('qSect').textContent=q.s;
+  document.getElementById('qFill').style.width=((qIdx+1)/69*100)+'%';
+  document.getElementById('qQuestion').textContent=q.q;
+  const opts=document.getElementById('qOpts');
+  opts.innerHTML='';
+  q.o.forEach((opt,i)=>{
+    const btn=document.createElement('div');
+    btn.className='quiz-opt fadein';
+    btn.style.animationDelay=(i*.06)+'s';
+    btn.innerHTML=`<span>${opt}</span><span class="oc">✓</span>`;
+    btn.addEventListener('click',()=>{
+      opts.querySelectorAll('.quiz-opt').forEach(b=>b.classList.remove('sel'));
+      btn.classList.add('sel');
+      S.profile.answers[q.k]=opt;
+      setTimeout(()=>advanceQ(),320);
+    });
+    opts.appendChild(btn);
+  });
+}
+
+function advanceQ(){
+  qIdx++;
+  if(qIdx>=Qs.length){finishQuiz();return;}
+  const sectionChanged=Qs[qIdx].s!==Qs[qIdx-1]?.s;
+  if(sectionChanged) showSectionSplash(qIdx);
+  else renderQ();
+}
+
+function finishQuiz(){
+  buildHubPill();
+  goTo('sc-hub');
+}
+
+// ══════════════════════════════════════════════════════════════
+// HUB
+// ══════════════════════════════════════════════════════════════
+function buildHubPill(){
+  const g=S.profile.gender, col=g==='M'?'var(--mc)':'var(--fc)';
+  const gSym=g==='M'?'♂':'♀';
+  const build=S.profile.answers.build||'';
+  document.getElementById('hubPill').innerHTML=`
+    <div style="display:flex;align-items:center;gap:8px;background:var(--lift);border:1px solid var(--border);border-radius:40px;padding:6px 14px 6px 6px;">
+      <div style="width:30px;height:30px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:14px;overflow:hidden;">
+        ${S.profile.photo?`<img src="${S.profile.photo}" style="width:100%;height:100%;object-fit:cover;">`:`<span style="color:${col}">${gSym}</span>`}
+      </div>
+      <div>
+        <div style="font-size:12px;color:${col};">${S.profile.name}</div>
+        <div style="font-size:8px;letter-spacing:1.5px;color:var(--dim);">${build}</div>
+      </div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// HOST SETUP
+// ══════════════════════════════════════════════════════════════
+function goToHostSetup(){
+  S.isHost=true;
+  const opp=S.profile.gender==='M'?'WOMEN':'MEN';
+  document.getElementById('hostSub').textContent=`HOW MANY ${opp} JOINING YOU?`;
+  const code=Math.floor(100000+Math.random()*900000).toString();
+  S.roomCode=code;
+  document.getElementById('rcDisplay').textContent=code;
+  goTo('sc-host');
+}
+
+function selectCount(n){
+  S.playerCount=n;
+  document.querySelectorAll('.cnt-btn').forEach((b,i)=>b.classList.toggle('sel',i+1===n));
+  document.getElementById('waitN').textContent=n;
+  document.getElementById('joinedN').textContent='0';
+  document.getElementById('simNote').classList.remove('hidden');
+  let j=0;
+  const iv=setInterval(()=>{
+    j++; document.getElementById('joinedN').textContent=j;
+    if(j>=n){clearInterval(iv);document.getElementById('hostGo').classList.remove('hidden');}
+  },700);
+}
+
+function copyCode(){
+  navigator.clipboard.writeText(S.roomCode).catch(()=>{});
+  const b=document.getElementById('copyBtn');
+  b.textContent='✓ COPIED';
+  setTimeout(()=>{b.innerHTML='⧉ &nbsp;COPY CODE';},2000);
+}
+
+function launchLobby(){
+  buildPlayers();
+  renderLobby();
+  goTo('sc-lobby');
+}
+
+// ══════════════════════════════════════════════════════════════
+// JOIN
+// ══════════════════════════════════════════════════════════════
+function joinRoom(){
+  const code=document.getElementById('joinCode').value;
+  if(code.length!==6){alert('Enter a valid 6-digit code.');return;}
+  S.roomCode=code; S.playerCount=2;
+  buildPlayers(); renderLobby(); goTo('sc-lobby');
+}
+
+// ══════════════════════════════════════════════════════════════
+// BUILD PLAYERS
+// ══════════════════════════════════════════════════════════════
+function buildPlayers(){
+  const pool=S.profile.gender==='M'?FP:MP;
+  const n=Math.max(1,S.playerCount||1);
+  S.players=[{...S.profile,isMe:true,emoji:S.profile.gender==='M'?'♂':'♀'}];
+  for(let i=0;i<n;i++) S.players.push({...pool[i%pool.length],isMe:false});
+  S.players.forEach(p=>S.scores[p.name]={done:0,skip:0,total:0});
+}
+
+// ══════════════════════════════════════════════════════════════
+// LOBBY
+// ══════════════════════════════════════════════════════════════
+function renderLobby(){
+  document.getElementById('lobbyCode').textContent=S.roomCode;
+  const grid=document.getElementById('lobbyGrid');
+  grid.innerHTML='';
+  S.players.forEach(p=>{
+    const isMe=p.isMe;
+    const col=p.gender==='M'?'ln-m':'ln-f';
+    const build=p.build||p.answers?.build||'';
+    const role=p.role||p.answers?.role||'';
+    const div=document.createElement('div');
+    div.className='lobby-card';
+    div.innerHTML=`
+      ${isMe?'<div class="l-badge">YOU</div>':''}
+      <div class="lav">${p.photo?`<img src="${p.photo}">`:(p.emoji||'●')}</div>
+      <div class="${col}">${p.name}</div>
+      <div class="l-body">${build}</div>
+      <div style="font-size:10px;color:var(--dim);margin-top:4px;" ${isMe?'':' class="l-blur"'}>${isMe?role:'Profile hidden'}</div>
+      <div class="l-status" style="color:${isMe?'var(--spark)':'var(--dim);'}">● ${isMe?'READY':'JOINED'}</div>`;
+    grid.appendChild(div);
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+// START GAME
+// ══════════════════════════════════════════════════════════════
+function startGame(){
+  goTo('sc-spark');
+  renderSparkDares();
+  startTimer('spark',600,'tSpark','bSpark',()=>document.getElementById('sparkNext').classList.remove('hidden'));
+}
+
+// ══════════════════════════════════════════════════════════════
+// DARE PERSONALIZATION
+// ══════════════════════════════════════════════════════════════
+function personalize(text,me,partner){
+  const pName=partner?.name||'your partner';
+  const myName=me?.name||'you';
+  const myRole=me?.answers?.role||me?.role||'';
+  const myBuild=me?.answers?.build||me?.build||'';
+  const pBuild=partner?.answers?.build||partner?.build||'';
+  return text
+    .replace(/\{you\}/g,myName)
+    .replace(/\{partner\}/g,pName)
+    .replace(/\{myRole\}/g,myRole)
+    .replace(/\{myBuild\}/g,myBuild)
+    .replace(/\{pBuild\}/g,pBuild);
+}
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function renderDares(containerId,pool,me,partner,tagClass,actionId){
+  const dares=shuffle(pool).slice(0,3);
+  const c=document.getElementById(containerId);
+  c.innerHTML='';
+  dares.forEach((d,i)=>{
+    const div=document.createElement('div');
+    div.className='dare-card fadein';
+    div.style.animationDelay=(i*.1)+'s';
+    div.innerHTML=`<div class="dare-num">DARE ${i+1} OF 3</div>
+      <div class="dare-text">${personalize(d.t,me,partner)}</div>
+      <div class="dare-tag ${tagClass}">${d.tag}</div>`;
+    div.addEventListener('click',()=>{
+      c.querySelectorAll('.dare-card').forEach(x=>x.classList.remove('chosen'));
+      div.classList.add('chosen');
+      if(actionId) document.getElementById(actionId).classList.remove('hidden');
+    });
+    c.appendChild(div);
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+// SPARK STAGE
+// ══════════════════════════════════════════════════════════════
+function renderSparkDares(){
+  const me=S.players[0];
+  const partner=S.players[1];
+  renderDares('dSpark',SPARK_DARES,me,partner,'tg-spark','sparkAct');
+}
+
+function completeDare(stage){
+  S.scores[S.profile.name].done++;
+  S.scores[S.profile.name].total++;
+  if(stage==='spark'){document.getElementById('sparkAct').classList.add('hidden');document.getElementById('sparkNext').classList.remove('hidden');}
+  if(stage==='heat'){document.getElementById('heatAct').classList.add('hidden');advanceHeat();}
+}
+function skipDare(stage){
+  S.scores[S.profile.name].skip++;
+  S.scores[S.profile.name].total++;
+  if(stage==='spark'){document.getElementById('sparkAct').classList.add('hidden');document.getElementById('sparkNext').classList.remove('hidden');}
+  if(stage==='heat'){document.getElementById('heatAct').classList.add('hidden');advanceHeat();}
+}
+
+// ══════════════════════════════════════════════════════════════
+// HEAT STAGE
+// ══════════════════════════════════════════════════════════════
+function goToHeat(){
+  clearTimers();
+  S.heatIdx=0;
+  goTo('sc-heat');
+  loadHeatRound();
+  startTimer('heat',1200,'tHeat','bHeat',()=>document.getElementById('heatEnd').classList.remove('hidden'));
+}
+
+function loadHeatRound(){
+  const opps=S.players.filter(p=>!p.isMe);
+  if(S.heatIdx>=opps.length){document.getElementById('heatEnd').classList.remove('hidden');return;}
+  const opp=opps[S.heatIdx];
+  const me=S.players[0];
+  const mCol=me.gender==='M'?'pair-nm-m':'pair-nm-f';
+  const oCol=opp.gender==='M'?'pair-nm-m':'pair-nm-f';
+  document.getElementById('hRndLbl').textContent=`ROUND ${S.heatIdx+1} · ${me.name.toUpperCase()} × ${opp.name.toUpperCase()}`;
+  document.getElementById('heatPair').innerHTML=`
+    <div class="pair-disp">
+      <div class="pair-ply">
+        <div class="pair-av">${me.photo?`<img src="${me.photo}">`:(me.emoji||'●')}</div>
+        <div class="${mCol}">${me.name}</div>
+      </div>
+      <div class="pair-vs">×</div>
+      <div class="pair-ply">
+        <div class="pair-av">${opp.emoji||'✨'}</div>
+        <div class="${oCol}">${opp.name}</div>
+        <div style="font-size:8px;color:var(--dim);margin-top:2px;">${opp.build||''}</div>
+      </div>
+    </div>`;
+  ['heatNext','heatEnd'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  document.getElementById('heatAct').classList.add('hidden');
+  renderDares('dHeat',HEAT_DARES,me,opp,'tg-heat','heatAct');
+}
+
+function advanceHeat(){document.getElementById('heatNext').classList.remove('hidden');}
+function nextHeatRound(){
+  S.heatIdx++;
+  const opps=S.players.filter(p=>!p.isMe);
+  if(S.heatIdx>=opps.length)document.getElementById('heatEnd').classList.remove('hidden');
+  else loadHeatRound();
+}
+
+// ══════════════════════════════════════════════════════════════
+// INFERNO STAGE
+// ══════════════════════════════════════════════════════════════
+function goToInferno(){
+  clearTimers();
+  S.infIdx=0;
+  S.infDares=shuffle(INF_DARES);
+  goTo('sc-inf');
+  loadInfDare();
+  startTimer('inf',1200,'tInf','bInf',()=>document.getElementById('infEnd').classList.remove('hidden'));
+}
+
+function loadInfDare(){
+  const d=S.infDares[S.infIdx];
+  const total=Math.min(S.infDares.length,10);
+  document.getElementById('infDareN').textContent=`GROUP DARE ${S.infIdx+1} OF ${total}`;
+  const txt=d.t
+    .replace(/Host/g,S.players[0].name)
+    .replace(/\{host\}/g,S.players[0].name);
+  document.getElementById('infDareText').textContent=txt;
+  document.getElementById('infEnd').classList.add('hidden');
+}
+
+function nextInfDare(){
+  S.infIdx++;
+  if(S.infIdx>=Math.min(S.infDares.length,10)){
+    document.getElementById('infEnd').classList.remove('hidden');return;
+  }
+  const card=document.getElementById('infDareCard');
+  card.style.opacity='0';card.style.transform='translateY(12px)';
+  setTimeout(()=>{
+    loadInfDare();
+    card.style.transition='all .4s ease';
+    card.style.opacity='1';card.style.transform='none';
+  },300);
+}
+
+// ══════════════════════════════════════════════════════════════
+// RESULTS
+// ══════════════════════════════════════════════════════════════
+function goToResults(){
+  clearTimers();
+  S.players.forEach(p=>{
+    if(!p.isMe){
+      const d=Math.floor(Math.random()*5)+3, sk=Math.floor(Math.random()*2);
+      S.scores[p.name]={done:d,skip:sk,total:d+sk};
+    }
+  });
+  const ranked=S.players.map(p=>{
+    const sc=S.scores[p.name]||{done:0,total:1};
+    const pct=sc.total>0?Math.round((sc.done/sc.total)*100):Math.round(Math.random()*30+60);
+    return{...p,pct};
+  }).sort((a,b)=>b.pct-a.pct);
+
+  goTo('sc-results');
+  const winner=ranked[0];
+  const wCol=winner.gender==='M'?'var(--mc)':'var(--fc)';
+  document.getElementById('rWinner').innerHTML=`<span style="color:${wCol}">${winner.name}</span>`;
+  document.getElementById('rRematchNote').textContent=`${winner.name} can now send a private rematch invitation to anyone in the room. No negotiation.`;
+
+  document.getElementById('rScores').innerHTML=ranked.map((p,i)=>{
+    const col=p.gender==='M'?'var(--mc)':'var(--fc)';
+    const crown=i===0?'👑 ':'';
+    return `<div class="sc-row">
+      <div class="sc-rank">${i+1}</div>
+      <div class="sc-info">
+        <div style="font-size:14px;color:${col};">${crown}${p.name}${p.isMe?' (you)':''}</div>
+        <div class="sc-bar-w"><div class="sc-bar" style="width:${p.pct}%;"></div></div>
+      </div>
+      <div class="sc-pct">${p.pct}%</div>
+    </div>`;
+  }).join('');
+
+  const rl=document.getElementById('rematchList');
+  rl.innerHTML=ranked.filter(p=>!p.isMe).map(p=>{
+    const col=p.gender==='M'?'var(--mc)':'var(--fc)';
+    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);">
+      <div style="font-size:14px;color:${col};">${p.emoji||''} ${p.name}</div>
+      <button class="btn btn-outline" style="padding:7px 16px;font-size:10px;" onclick="sendRematch('${p.name}',this)">INVITE</button>
+    </div>`;
+  }).join('');
+}
+
+function sendRematch(name,btn){
+  btn.textContent='✓ SENT';
+  btn.style.color='var(--spark)';
+  btn.style.borderColor='var(--spark)';
+  btn.disabled=true;
+}
+
+function openRematch(){document.getElementById('rematchModal').classList.add('open');}
+function closeRematch(){document.getElementById('rematchModal').classList.remove('open');}
+
+// ══════════════════════════════════════════════════════════════
+// NEW GAME
+// ══════════════════════════════════════════════════════════════
+function newGame(){
+  clearTimers();
+  S.players=[];S.scores={};S.heatIdx=0;S.infIdx=0;S.infDares=[];
+  goTo('sc-hub');
+}
+
+// ══════════════════════════════════════════════════════════════
+// TIMER
+// ══════════════════════════════════════════════════════════════
+function startTimer(id,secs,dispId,barId,onEnd){
+  let left=secs;const total=secs;
+  const tick=()=>{
+    const m=Math.floor(left/60),s=left%60;
+    const el=document.getElementById(dispId);
+    if(el)el.textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    const bar=document.getElementById(barId);
+    if(bar)bar.style.width=((left/total)*100)+'%';
+    if(left<=60&&el)el.classList.add('urgent');
+    left--;
+    if(left<0){clearInterval(S.timers[id]);if(onEnd)onEnd();}
+  };
+  tick();
+  S.timers[id]=setInterval(tick,1000);
+}
+function clearTimers(){Object.values(S.timers).forEach(t=>clearInterval(t));S.timers={};}
+</script>
+</body>
+</html>
